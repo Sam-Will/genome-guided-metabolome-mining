@@ -7,6 +7,7 @@ We started with candidate glycopeptide biosynthetic gene clusters (BGCs), then u
 - [Find antiSMASH X-domain annotations](#find-x-domains)
 - [Find VanHAX homologues and check gene order](#find-vanhax)
 - [Run the Dpg–Dpg MassQL query](#run-the-massql-query)
+- [Results](#results)
 - [Study data and citation](#study-data-and-citation)
 
 ## Setup
@@ -86,6 +87,18 @@ matches = msql_engine.process_query(query, "examples/dpg_dpg_example.mgf")
 print(matches["scan"].tolist())
 PY
 ```
+
+## Results
+
+### VanHAX in the candidate GPA strains
+
+We screened 13 strains and assessed 14 antiSMASH regions, including both terminal-repeat copies in NBC 00450. Eight strains had VanH, VanA and VanX homologues, and seven had a canonical cassette.
+
+| Download | What's in it |
+| --- | --- |
+| [Supplementary VanHAX table](study-results/vanhax/Supplementary_Table_VanHAX.csv) | Locus tags, presence and absence calls, alignment statistics and BGC co-location |
+| [Candidate region summary](study-results/vanhax/VanHAX_candidate_region_summary.csv) | One row per antiSMASH region, with genome-wide presence and full containment within the region |
+| [VanHAX neighbourhoods](study-results/vanhax/VanHAX_neighborhoods.csv) | Gene order, cassette class and position relative to the candidate BGC |
 
 ## Study data and citation
 
