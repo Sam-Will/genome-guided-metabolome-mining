@@ -92,13 +92,18 @@ PY
 
 ### VanHAX in the candidate GPA strains
 
-We screened 13 strains and assessed 14 antiSMASH regions, including both terminal-repeat copies in NBC 00450. Eight strains had VanH, VanA and VanX homologues, and seven had a canonical cassette.
+We screened 13 strains and assessed 14 antiSMASH regions, including both terminal-repeat copies in NBC 00450. Eight strains had VanH, VanA and VanX homologues, and seven met our consecutive, same-strand cassette definition. NBC 00450 had a noncanonical arrangement.
 
 | Download | What's in it |
 | --- | --- |
 | [Supplementary VanHAX table](study-results/vanhax/Supplementary_Table_VanHAX.csv) | Locus tags, presence and absence calls, alignment statistics and BGC co-location |
 | [Candidate region summary](study-results/vanhax/VanHAX_candidate_region_summary.csv) | One row per antiSMASH region, with genome-wide presence and full containment within the region |
 | [VanHAX neighbourhoods](study-results/vanhax/VanHAX_neighborhoods.csv) | Gene order, cassette class and position relative to the candidate BGC |
+| [X-domain and NRPS loci](study-results/x-domains/Supplementary_Table_X_domains.csv) | antiSMASH v7 region boundaries, X-domain coordinates and NRPS locus tags |
+
+The VanHAX supplementary table includes the identity, query and subject coverage, E-value, thresholds and per-gene co-location. `fully inside` and `crosses boundary` are separate calls. In NBC 00654, VanX crosses the antiSMASH v7 region boundary. The NBC 00663 region lacks an annotated X domain in the original file and is flagged for manual review in the X-domain table.
+
+The original antiSMASH v7 coordinates in the X-domain table are 1-based and inclusive. Source files and the supplementary tables can be regenerated locally using `study-results/build_supplementary_tables.py` with the project root and output folder as arguments.
 
 ## Study data and citation
 
