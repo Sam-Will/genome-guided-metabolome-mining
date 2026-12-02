@@ -90,20 +90,23 @@ PY
 
 ## Results
 
-### VanHAX in the candidate GPA strains
+### VanHAX and X-domain summary across the candidate GPA strains and full collection
 
-We screened 13 strains and assessed 14 antiSMASH regions, including both terminal-repeat copies in NBC 00450. Eight strains had VanH, VanA and VanX homologues, and seven met our consecutive, same-strand cassette definition. NBC 00450 had a noncanonical arrangement.
+We screened the 13 candidate GPA strains (14 antiSMASH v7.0.0 regions, including both terminal-repeat copies in NBC 00450) with DIAMOND v2.1.16 and compared them against a whole-collection `cblaster` search across all 1,034 NBC genomes (`AEI58859.1` VanH, `AEI58860.1` VanA, `AEI58861.1` VanX). Across the full collection, 88 of 1,034 strains (8.51%) carried a complete 3-gene `vanHAX` locus, compared with 8 of 13 candidate GPA strains (61.54%; 7.85-fold enrichment vs non-candidates, Fisher's exact *p* = 1.83 × 10⁻⁶). Seven of the eight candidate strains carried a canonical `vanH–vanA–vanX` cassette, and NBC 00450 carried a noncanonical arrangement inside both terminal-repeat copies; in NBC 00654, the canonical cassette crosses the antiSMASH v7.0.0 region boundary (`vanX` extends 154 bp outside).
 
 | Download | What's in it |
 | --- | --- |
-| [Supplementary VanHAX table](study-results/vanhax/Supplementary_Table_VanHAX.csv) | Locus tags, presence and absence calls, alignment statistics and BGC co-location |
-| [Candidate region summary](study-results/vanhax/VanHAX_candidate_region_summary.csv) | One row per antiSMASH region, with genome-wide presence and full containment within the region |
+| [Unified Supplementary Table S1](study-results/Supplementary_Table_S1_Candidate_GPA_BGCs_Xdomain_VanHAX.csv) | Candidate GPA BGC 1-based intervals, NRPS locus tags, X-domain coordinates, VanHAX cassette calls, BGC co-localisation, and DIAMOND + cblaster % identities |
+| [Supplementary VanHAX table](study-results/vanhax/Supplementary_Table_VanHAX.csv) | Locus tags, presence and absence calls, DIAMOND + cblaster alignment statistics, thresholds and BGC co-location |
+| [Candidate region summary](study-results/vanhax/VanHAX_candidate_region_summary.csv) | One row per antiSMASH region, with genome-wide presence, full containment, X-domain loci, and DIAMOND + cblaster % identities |
 | [VanHAX neighbourhoods](study-results/vanhax/VanHAX_neighborhoods.csv) | Gene order, cassette class and position relative to the candidate BGC |
-| [X-domain and NRPS loci](study-results/x-domains/Supplementary_Table_X_domains.csv) | antiSMASH v7 region boundaries, X-domain coordinates and NRPS locus tags |
+| [Whole-collection cblaster % identity](study-results/vanhax/cblaster_NBC1034_vanHAX_identity.csv) | Whole-collection (1,034 genomes) `cblaster` BLASTp % identities for `AEI58859.1`, `AEI58860.1` and `AEI58861.1` |
+| [Whole-collection cblaster hit counts](study-results/vanhax/cblaster_NBC1034_vanHAX_counts.csv) | Whole-collection (1,034 genomes) `cblaster` per-query hit counts (`0/1/2`) |
+| [X-domain and NRPS loci](study-results/x-domains/Supplementary_Table_X_domains.csv) | antiSMASH v7.0.0 region boundaries, X-domain coordinates and NRPS locus tags (including manual `OG866_24035` review for NBC 00663) |
 
-The VanHAX supplementary table includes the identity, query and subject coverage, E-value, thresholds and per-gene co-location. `fully inside` and `crosses boundary` are separate calls. In NBC 00654, VanX crosses the antiSMASH v7 region boundary. The NBC 00663 region lacks an annotated X domain in the original file and is flagged for manual review in the X-domain table.
+The VanHAX supplementary table includes the identity, query and subject coverage, E-value, thresholds, `cblaster` % identity, and per-gene co-localisation. `fully inside` and `crosses boundary` are separate calls. In NBC 00654, VanX crosses the antiSMASH v7.0.0 region boundary. In NBC 00663, antiSMASH v7.0.0 annotates `nrpspksdomains_OG866_24035_Condensation_LCL.8` (`5,274,356–5,275,342`); `hmmscan` and MAFFT alignment identify a split X-domain HMM match disrupted by an internal insertion.
 
-The original antiSMASH v7 coordinates in the X-domain table are 1-based and inclusive. Source files and the supplementary tables can be regenerated locally using `study-results/build_supplementary_tables.py` with the project root and output folder as arguments.
+The original antiSMASH v7.0.0 coordinates in the X-domain and Table S1 files are 1-based and inclusive (whereas `cblaster` reports 0-based `Start` coordinates). Source files and the supplementary tables can be regenerated locally using `study-results/build_supplementary_tables.py` with the project root and output folder as arguments.
 
 ## Study data and citation
 
