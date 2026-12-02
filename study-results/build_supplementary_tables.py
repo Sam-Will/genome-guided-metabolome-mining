@@ -1,4 +1,4 @@
-"""Build SI tables from the original VanHAX tables, whole-collection cblaster output, and antiSMASH region files."""
+"""Build cblaster-only SI tables from whole-collection cblaster output, region summary, and antiSMASH region files."""
 import argparse
 import csv
 from collections import defaultdict
@@ -51,7 +51,6 @@ def main():
     args = parser.parse_args()
     project = args.project
     original = project / '04_Manuscript/vanHAX analysis'
-    hits = read(original / 'Supplementary_Table_VanHAX.csv')
     regions = read(original / 'VanHAX_candidate_region_summary.csv')
     neighborhoods = read(original / 'VanHAX_neighborhoods.csv')
     cblaster_path = args.output / 'vanhax/cblaster_NBC1034_vanHAX_identity.csv'
@@ -63,42 +62,11 @@ def main():
         (r['Organism'], r['Scaffold'], r['End']): r
         for r in cblaster_rows
     }
-    neigh_by_id = {n['neighborhood_id']: n for n in neighborhoods}
     neigh_by_strain = defaultdict(list)
     for n in neighborhoods:
         neigh_by_strain[n['strain']].append(n)
 
-    with (original / 'audit/producer_reference_alignments.tsv').open(newline='') as h:
-        alignments = list(csv.DictReader(h, delimiter='\t'))
-    by_target = defaultdict(list)
-    for h in alignments:
-        by_target[(h['strain'], h['family'], h['cds_id'])].append(h)
-
-    for row in hits:
-        row['manuscript_group'] = CANONICAL_GROUP[row['strain']]
-        alternatives = by_target[(row['strain'], row['family'], row['cds_id'])]
-        selected = next((x for x in alternatives if x['qseqid'] == row['query_accession']), None)
-        row['positive_substitution_similarity_pct'] = 'not reported by DIAMOND search'
-        row['alignment_length_aa'] = selected['length'] if selected else ''
-        row['query_length_aa'] = selected['qlen'] if selected else ''
-        row['subject_length_aa'] = selected['slen'] if selected else ''
-        row['threshold_evalue_max'] = '1e-5'
-        row['threshold_identity_pct_min'] = '40'
-        row['threshold_query_coverage_pct_min'] = '75'
-        row['threshold_subject_coverage_pct_min'] = '75'
-        row['colocalisation_with_candidate_BGC'] = COLOC_MAP[row['gpa_relationship']]
-        cb = None
-        if row['neighborhood_ids']:
-            nid = row['neighborhood_ids'].split(';')[0]
-            n = neigh_by_id[nid]
-            cb = cblaster_by_locus.get((n['strain'], n['contig'], n['end_1based']))
-        row['cblaster_vanH_identity_pct'] = f"{float(cb['AEI58859.1']):.1f}" if cb else ''
-        row['cblaster_vanA_identity_pct'] = f"{float(cb['AEI58860.1']):.1f}" if cb else ''
-        row['cblaster_vanX_identity_pct'] = f"{float(cb['AEI58861.1']):.1f}" if cb else ''
-        assert row['status'] != 'detected' or selected
-
     args.output.joinpath('vanhax').mkdir(parents=True, exist_ok=True)
-    write(args.output / 'vanhax/Supplementary_Table_VanHAX.csv', hits)
     write(args.output / 'vanhax/VanHAX_neighborhoods.csv', neighborhoods)
 
     xrows = []
@@ -158,18 +126,9 @@ def main():
         xrows.append(row)
         x_by_region[entry['region_id']] = row
 
-    assert len(xrows) == 14 and len(hits) == 46
+    assert len(xrows) == 14
     args.output.joinpath('x-domains').mkdir(parents=True, exist_ok=True)
     write(args.output / 'x-domains/Supplementary_Table_X_domains.csv', xrows)
-
-    # Index DIAMOND hits per (strain, neighborhood, family) and per (strain, family)
-    hits_by_neigh = {}
-    hits_by_strain_fam = defaultdict(list)
-    for h in hits:
-        if h['status'] == 'detected':
-            hits_by_strain_fam[(h['strain'], h['family'])].append(h)
-            if h['neighborhood_ids']:
-                hits_by_neigh[(h['neighborhood_ids'].split(';')[0], h['family'])] = h
 
     enriched_regions = []
     s1_rows = []
@@ -177,34 +136,32 @@ def main():
         st = entry['strain']
         rid = entry['region_id']
         xr = x_by_region[rid]
-        # Match specific neighborhood for this region (NBC_00450 has two regions)
         matched_n = next((n for n in neigh_by_strain.get(st, []) if n['matched_or_nearest_gpa_region'] == rid), None)
         if matched_n:
             cassette_status = matched_n['status']
             rel = matched_n['gpa_relationship']
             coloc = 'crosses boundary (vanX 154 bp outside)' if rel == 'crosses_boundary' else COLOC_MAP[rel]
             dist_bp = matched_n['gpa_distance_bp']
-            cb = cblaster_by_locus.get((st, matched_n['contig'], matched_n['end_1based']))
-            dh = hits_by_neigh.get((matched_n['neighborhood_id'], 'VanH'))
-            da = hits_by_neigh.get((matched_n['neighborhood_id'], 'VanA'))
-            dx = hits_by_neigh.get((matched_n['neighborhood_id'], 'VanX'))
+            cb = cblaster_by_locus[(st, matched_n['contig'], matched_n['end_1based'])]
+            cb_score = cb['Score']
+            cb_h = f"{float(cb['AEI58859.1']):.1f}"
+            cb_a = f"{float(cb['AEI58860.1']):.1f}"
+            cb_x = f"{float(cb['AEI58861.1']):.1f}"
         else:
             cassette_status = 'not detected'
             coloc = 'not applicable'
             dist_bp = ''
-            cb = None
-            dh = da = dx = None
+            cb_score = ''
+            cb_h = cb_a = cb_x = ''
 
         row_sum = dict(entry)
         row_sum['cassette_status'] = cassette_status
         row_sum['colocalisation_with_candidate_BGC'] = coloc
         row_sum['gpa_distance_bp'] = dist_bp
-        row_sum['diamond_VanH_identity_pct'] = dh['identity_pct'] if dh else ''
-        row_sum['diamond_VanA_identity_pct'] = da['identity_pct'] if da else ''
-        row_sum['diamond_VanX_identity_pct'] = dx['identity_pct'] if dx else ''
-        row_sum['cblaster_AEI58859_1_VanH_identity_pct'] = f"{float(cb['AEI58859.1']):.1f}" if cb else ''
-        row_sum['cblaster_AEI58860_1_VanA_identity_pct'] = f"{float(cb['AEI58860.1']):.1f}" if cb else ''
-        row_sum['cblaster_AEI58861_1_VanX_identity_pct'] = f"{float(cb['AEI58861.1']):.1f}" if cb else ''
+        row_sum['cblaster_score'] = cb_score
+        row_sum['cblaster_AEI58859_1_VanH_identity_pct'] = cb_h
+        row_sum['cblaster_AEI58860_1_VanA_identity_pct'] = cb_a
+        row_sum['cblaster_AEI58861_1_VanX_identity_pct'] = cb_x
         row_sum['nrps_locus_tag'] = xr['nrps_locus_tag']
         row_sum['x_domain_start_1based'] = xr['x_domain_start_1based']
         row_sum['x_domain_end_1based'] = xr['x_domain_end_1based']
@@ -229,21 +186,16 @@ def main():
             'vanhax_cassette_status': cassette_status,
             'colocalisation_with_candidate_BGC': coloc,
             'gpa_distance_bp': dist_bp,
-            'diamond_VanH_identity_pct': row_sum['diamond_VanH_identity_pct'],
-            'diamond_VanH_query': dh['query_accession'] if dh else '',
-            'diamond_VanA_identity_pct': row_sum['diamond_VanA_identity_pct'],
-            'diamond_VanA_query': da['query_accession'] if da else '',
-            'diamond_VanX_identity_pct': row_sum['diamond_VanX_identity_pct'],
-            'diamond_VanX_query': dx['query_accession'] if dx else '',
-            'cblaster_AEI58859_1_VanH_identity_pct': row_sum['cblaster_AEI58859_1_VanH_identity_pct'],
-            'cblaster_AEI58860_1_VanA_identity_pct': row_sum['cblaster_AEI58860_1_VanA_identity_pct'],
-            'cblaster_AEI58861_1_VanX_identity_pct': row_sum['cblaster_AEI58861_1_VanX_identity_pct'],
+            'cblaster_score': cb_score,
+            'cblaster_AEI58859_1_VanH_identity_pct': cb_h,
+            'cblaster_AEI58860_1_VanA_identity_pct': cb_a,
+            'cblaster_AEI58861_1_VanX_identity_pct': cb_x,
         })
 
     s1_rows.sort(key=lambda r: (GROUP_ORDER[r['manuscript_group']], r['strain'], int(r['bgc_start_1based'])))
     write(args.output / 'vanhax/VanHAX_candidate_region_summary.csv', enriched_regions)
     write(args.output / 'Supplementary_Table_S1_Candidate_GPA_BGCs_Xdomain_VanHAX.csv', s1_rows)
-    print('Wrote', len(hits), 'VanHAX rows,', len(xrows), 'X-domain rows, and', len(s1_rows), 'unified Table S1 rows')
+    print('Wrote', len(xrows), 'X-domain rows and', len(s1_rows), 'cblaster-only Table S1 rows')
 
 
 if __name__ == '__main__':
