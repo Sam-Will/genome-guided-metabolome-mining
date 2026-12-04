@@ -62,6 +62,10 @@ print(matches["scan"].tolist())
 PY
 ```
 
+### GNPS public library specificity check
+
+To evaluate background hit rates across characterised metabolites, we also screened the `ALL_GNPS.mgf` reference library (`Last-Modified: 29 March 2026`, accessed `10 November 2026`; `2,091,446` total spectra, `1,802,077` positive ion) using a strict `>0.5%` relative-intensity version of the query ([`dpg_dpg_intensity_0p5.massql`](metabolomics/gnps_library_screen/dpg_dpg_intensity_0p5.massql), `MassQL v2026.3.14`). This returned `83 / 1,802,077` (`0.0046%`) positive-ion library hits (`6 / 1,802,077`, `0.00033%` at precursor *m/z* ≥ 800), none of which were glycopeptides; full hit tables and provenance are stored in [`metabolomics/gnps_library_screen/`](metabolomics/gnps_library_screen/README.md).
+
 ## Results
 
 ### *vanHAX* and X-domain summary across the candidate GPA strains and full collection
@@ -78,6 +82,16 @@ Across the 1,034-genome NBC collection, 88 strains (8.51%) carried a complete 3-
 | [X-domain and NRPS loci](study-results/x-domains/Supplementary_Table_X_domains.csv) | antiSMASH v7.0.0 region boundaries, X-domain coordinates and NRPS locus tags (including manual `OG866_24035` review for `NBC_00663`) |
 
 The antiSMASH v7.0.0 coordinates in the X-domain and Table S1 files are 1-based and inclusive (whereas `cblaster` reports 0-based `Start` coordinates). Source files and the supplementary tables can be regenerated locally using `study-results/build_supplementary_tables.py` with the project root and output folder as arguments.
+
+### GNPS public library MassQL screen
+
+| Download | What's in it |
+| --- | --- |
+| [Strict `>0.5%` MassQL query](metabolomics/gnps_library_screen/dpg_dpg_intensity_0p5.massql) | Three-ion query (*m/z* 138.05, 303.1, 331.09; ±0.01 Da) requiring `INTENSITYPERCENT>0.5` |
+| [GNPS `>0.5%` library hits](metabolomics/gnps_library_screen/gnps_hits_intensity_gt_0p5.csv) | 126 GNPS library spectra (83 positive, 43 negative) passing `INTENSITYPERCENT>0.5` |
+| [GNPS unfiltered matches](metabolomics/gnps_library_screen/gnps_all_unfiltered_matches.csv) | All 233 GNPS library spectra (185 positive, 48 negative) matching the three mass windows prior to intensity filtering |
+| [GNPS filter comparison](metabolomics/gnps_library_screen/gnps_filter_comparison.csv) | Hit counts and positive-ion percentages across intensity (`none`, `>0.5%`, `>1%`, `>1.5%`) and precursor (`none`, `≥800`) thresholds |
+| [GNPS screen notes](metabolomics/gnps_library_screen/README.md) | `ALL_GNPS.mgf` snapshot provenance (`29 March 2026`, accessed `10 November 2026`) and interpretation caveats |
 
 ## Study data and citation
 
